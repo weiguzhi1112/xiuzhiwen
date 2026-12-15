@@ -1425,7 +1425,7 @@ xzUse(b=>{if(!window.__lid)return;const ms=b.messages.filter(m=>m.role!='system'
 mkSheet('wbe',`<div class='gt'>Entry · 条目</div><div class='gl'>Name · 名称</div><input class='gi' id='wen'><div class='gl'>Keywords · 触发关键词（逗号分隔，支持 /正则/）</div><input class='gi' id='wek'><div class='gl'>Content · 内容</div><textarea class='gi' id='wec' rows='5'></textarea><div style='display:flex;gap:12px'><div style='flex:1'><div class='gl'>Order · 优先级</div><input class='gi' id='weo' inputmode='numeric' placeholder='100'></div><div style='flex:1'><div class='gl'>Scan depth · 扫描条数</div><input class='gi' id='wed' inputmode='numeric' placeholder='4'></div></div><div class='row' style='justify-content:space-between;margin-top:16px;font-weight:800'><span>Always on · 常驻</span><span class='sw2' id='wecn'></span></div><div class='row' style='justify-content:space-between;margin-top:14px;font-weight:800'><span>Enabled · 启用</span><span class='sw2 on' id='weon'></span></div><button class='gb' id='wes'>Save · 保存</button><button class='gb' id='wex' style='background:transparent;color:inherit;border:1.5px solid #8e8e9355;margin-top:10px'>Delete · 删除</button>`);
 mkSheet('wbt',`<div class='gt'>Test · 测试触发</div><div class='gs'>选择角色并输入一段对话，看看会注入哪些条目。 Pick a character and type some text.</div><div id='wtc' style='margin-bottom:8px'></div><textarea class='gi' id='wtx' rows='3' placeholder='e.g. Let us go to the old lighthouse…'></textarea><div id='wtr' style='margin-top:14px'></div>`);
 mkSheet('wbi',`<div class='gt'>Import / Export</div><div class='gs'>导出会生成全部世界书的 JSON；粘贴 JSON 后点导入（支持本应用格式和 SillyTavern 世界书）。</div><textarea class='gi' id='wiot' rows='7' placeholder='Paste JSON here'></textarea><div style='display:flex;gap:8px;margin-top:12px'><button class='gb' id='wiex' style='margin:0;flex:1;padding:15px;font-size:14px'>Export · 导出</button><button class='gb' id='wicp' style='margin:0;flex:1;padding:15px;font-size:14px'>Copy · 复制</button><button class='gb' id='wiim' style='margin:0;flex:1;padding:15px;font-size:14px'>Import · 导入</button></div>`);
-mkSheet('wba',`<div class='gt'>Entries · 自动生成条目</div><div class='gs'>Describe your world or topic — we draft several entries. 描述世界观或主题，一次生成多条。</div><textarea class='gi' id='wad' rows='3' placeholder='e.g. a floating city ruled by clockmakers / 一座由钟表匠统治的空中城市'></textarea><div class='gl'>Quantity (1–10)</div><div class='gq'><b id='wam'>−</b><span id='waq'>4</span><b id='wap'>+</b></div><div id='wae' style='font-size:12px;font-weight:800;color:#8e8e93;margin-top:12px;line-height:1.4'></div><button class='gb' id='wag'>Generate · 确认生成</button>`);
+mkSheet('wba',`<div class='gt'>Entries · 自动生成条目</div><div class='gs'>Describe your world or topic — we draft several entries. 描述世界观或主题，一次生成多条。</div><textarea class='gi' id='wad' rows='3' placeholder='e.g. a floating city ruled by clockmakers / 一座由钟表匠统治的空中城市'></textarea><div class='gl'>Quantity (1–10)</div><div class='gq'><b id='wam'>−</b><span id='waq'>4</span><b id='wapl'>+</b></div><div id='wae' style='font-size:12px;font-weight:800;color:#8e8e93;margin-top:12px;line-height:1.4'></div><button class='gb' id='wag'>Generate · 确认生成</button>`);
 /* events: list */
 $('#wbk').addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
  if(x=q('[data-wbt]')){const d=wbd(),b=d.books.find(z=>z.id==x.dataset.wbt);b.on=b.on?0:1;swb(d);wbList()}
@@ -1463,7 +1463,7 @@ function wbParse(j){const mk=(name,es)=>({id:uid(),name:name||'Imported',on:1,gl
  if(Array.isArray(j))return[mk('Imported',j.map(st2))];throw new Error('unrecognized format')}
 $('#wiim').onclick=()=>{try{const bs=wbParse(JSON.parse($('#wiot').value)),d=wbd();d.books=bs.concat(d.books);swb(d);$('#wbi').classList.remove('on');wbList();toast('Imported '+bs.length+' book(s) · 已导入')}catch(e){toast('Import failed: '+e.message)}};
 /* entries */
-let waN=4,waB=false;$('#wam').onclick=()=>{waN=Math.max(1,waN-1);$('#waq').textContent=waN};$('#wap').onclick=()=>{waN=Math.min(10,waN+1);$('#waq').textContent=waN};
+let waN=4,waB=false;$('#wam').onclick=()=>{waN=Math.max(1,waN-1);$('#waq').textContent=waN};$('#wapl').onclick=()=>{waN=Math.min(10,waN+1);$('#waq').textContent=waN};
 $('#wag').onclick=async()=>{if(waB)return;const er=$('#wae'),d0=$('#wad').value.trim();er.textContent='';if(!d0){er.textContent='Describe the world first · 请先描述';return}
  const f=k=>st.get('f_'+k,''),u=f('url').trim().replace(/\/$/,''),key=f('key').trim(),model=f('model').trim(),btn=$('#wag');waB=true;btn.textContent='Generating… · 生成中…';
  try{if(!u||!model)throw new Error('请先在 设置 → API 填写 Base URL 和模型名');const r=await fetch(u+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify({model,temperature:.9,messages:[{role:'system',content:'You write world-book (lorebook) entries for roleplay. Reply with ONLY a JSON array of '+waN+' objects with keys name, keys (comma-separated trigger keywords, 2-5), content (60-160 words of vivid setting details). Same language as the request. No markdown fences.'},{role:'user',content:d0}]})});
@@ -3806,7 +3806,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #tel .rw .am small,#tel .tmr{font-size:12px;color:var(--rg);font-weight:800}
 </style>`);
 ph.insertAdjacentHTML('beforeend',`<div class='scr off sx' id='tel'><div class='bd2' id='telb'></div><div class='snav' id='teln'></div></div>`);
-mkSheet('ted',`<div class='gt' id='edt'></div><div class='gl'>姓名</div><input class='gi' id='edn' placeholder='姓名'><div class='gl'>号码</div><input class='gi' id='edp' placeholder='号码' inputmode='tel'><button class='gb' id='edg'>保存</button>`);
+mkSheet('ted',`<div class='gt' id='edtt'></div><div class='gl'>姓名</div><input class='gi' id='edn' placeholder='姓名'><div class='gl'>号码</div><input class='gi' id='edp' placeholder='号码' inputmode='tel'><button class='gb' id='edg'>保存</button>`);
 mkSheet('tdt',`<div id='tdc'></div>`);
 
 /* ---------- 数据 ---------- */
@@ -3885,7 +3885,7 @@ function detail(c){dt=c;const f=fav().includes(c.key);
  <div class='rc uact'>${acts.map(a=>`<div data-tl='${a[2]}'>${RIc(a[0])}<span>${a[1]}</span></div>`).join('')}</div>
  <div class='rc'>${c.tmp?ROW(RIc('user-plus')+'添加到通讯录',CHV,"data-tl='addnum'"):ROW(RIc('pencil')+(c.src=='c'?'设置号码':'编辑联系人'),CHV,"data-tl='edit'")}${c.src=='m'&&!c.tmp?`<div class='rw cta' data-tl='del'>删除联系人</div>`:''}</div>`;
  ci();$('#tdt').classList.add('on')}
-function openEd(c,pre){ed=c;$('#edt').textContent=c?'编辑联系人':'新建联系人';$('#edn').value=c?c.n:(pre&&pre.n)||'';$('#edn').disabled=!!(c&&c.src=='c');$('#edp').value=c?c.num:(pre&&pre.num)||'';$('#tdt').classList.remove('on');$('#ted').classList.add('on')}
+function openEd(c,pre){ed=c;$('#edtt').textContent=c?'编辑联系人':'新建联系人';$('#edn').value=c?c.n:(pre&&pre.n)||'';$('#edn').disabled=!!(c&&c.src=='c');$('#edp').value=c?c.num:(pre&&pre.num)||'';$('#tdt').classList.remove('on');$('#ted').classList.add('on')}
 $('#edg').onclick=()=>{const n=$('#edn').value.trim(),p=$('#edp').value.trim();
  if(ed&&ed.src=='c'){const c=wc.find(x=>x.id==ed.id);if(c){c.tel=p;svc()}}
  else{if(!n)return toast('请输入姓名');if(p&&!/^[+\d][\d\s-]{2,}$/.test(p))return toast('号码格式不对');const l=man(),t=p?n+' '+p:n;if(ed&&ed.src=='m'&&l[ed.i])l[ed.i].t=t;else l.push({t});sman(l)}
@@ -10068,13 +10068,17 @@ const RT={
 };
 const RT_KEYS=Object.keys(RT);
 const WD=['周日','周一','周二','周三','周四','周五','周六'];
-/* 今天发生的小事：[几点发生, 内容]；按日期和角色固定挑两件，几点之后才算「已经发生」 */
-const EVENTS=[
- [8,'早上出门时差点忘带钥匙'],[9,'路上遇到一只很胖的橘猫，跟着看了好久'],[10,'开会时被临时改了计划，有点烦'],
- [11,'整理旧文件时翻到一张很久以前的照片'],[12,'食堂的菜意外地好吃'],[13,'午休时趴在桌上睡了一小会儿'],
- [15,'窗外开始下小雨，窗台的花有点蔫'],[16,'收到一条很久没联系的朋友的消息'],[17,'下午喝的奶茶太甜，后悔了一下'],
- [18,'回家路上绕了远路，看了一会儿晚霞'],[19,'在楼下的小店买了点吃的'],[20,'看了一部很老的电影，结尾有点意外'],
- [21,'洗澡时想起一件小事，自己笑了出来'],[22,'把明天要做的事列了一张清单']];
+/* 今天发生的小事：每种作息一个事件池 [几点发生, 内容]；事件时间都落在该作息「醒着」的时段，
+   按「角色id + 作息 + 日期」固定挑两件，几点之后才算「已经发生」。角色之间互不串用。 */
+const EV={
+ office:[[7,'早上出门前差点忘带钥匙'],[8,'通勤路上遇到一只很胖的橘猫，看了好久'],[10,'开会时被临时改了计划，有点烦'],[11,'整理旧文件时翻到一张很久以前的照片'],[12,'午饭的外卖意外地好吃'],[14,'下午被同事拉去喝了杯咖啡'],[15,'窗外开始下小雨，工位的绿萝有点蔫'],[16,'收到一条很久没联系的朋友的消息'],[17,'下午的奶茶太甜，后悔了一下'],[18,'下班路上绕了远路，看了一会儿晚霞'],[19,'在楼下的小店买了点吃的'],[20,'看了一部很老的电影，结尾有点意外'],[21,'洗澡时想起一件小事，自己笑了出来'],[22,'把明天要做的事列了一张清单']],
+ nightowl:[[0,'熬夜追完了一部剧的最新一集'],[1,'半夜突然饿了，煮了碗泡面'],[2,'深夜翻到很久以前的聊天记录，看了一会儿'],[10,'被窗外的施工声吵醒，觉还没睡够'],[11,'慢吞吞地吃了顿早午饭，咖啡煮多了'],[13,'去常去的咖啡馆，老位置被人占了'],[14,'写东西卡了半小时，终于想到一句满意的'],[15,'窗外开始下小雨，咖啡馆里人变少了'],[16,'收到一条很久没联系的朋友的消息'],[18,'出门跑步，路过一只很胖的橘猫'],[19,'跟朋友约了顿饭，聊到忘了时间'],[21,'在楼下的小店买了点宵夜'],[22,'把明天要做的事列了一张清单，然后又拖到了半夜']],
+ student:[[7,'赶早课时差点忘带学生证'],[8,'早课老师点名，差点没喊到'],[10,'课间被同学借走了笔'],[12,'食堂的菜意外地好吃'],[13,'午休时趴在桌上睡了一小会儿'],[15,'在图书馆找到一本很久没人借的旧书'],[16,'窗外开始下小雨，图书馆的窗台有点湿'],[17,'去操场跑了两圈，累得不行'],[18,'收到一条很久没联系的朋友的消息'],[19,'晚自习前买的奶茶太甜，后悔了一下'],[20,'自习时被一道题卡住好久'],[21,'洗澡时想起一件小事，自己笑了出来'],[22,'把明天要做的事列了一张清单']],
+ freelance:[[8,'煮咖啡时差点把糖当成盐'],[9,'阳台上的花开了一朵'],[10,'在工作室找了半天的笔刷'],[11,'画到一半被邻居的装修声打断'],[12,'窗外开始下小雨，颜料盘里落了点灰'],[13,'午饭随便煮了点面，意外地好吃'],[14,'出门取材，路上遇到一只很胖的橘猫'],[15,'收到一条很久没联系的朋友的消息'],[16,'整理旧稿时翻到一张很久以前的草图'],[17,'下午的奶茶太甜，后悔了一下'],[18,'回家路上绕了远路，看了一会儿晚霞'],[19,'做饭时放多了盐，只好兑水'],[20,'听播客听到一个很冷门的知识点'],[21,'看了一部很老的电影，结尾有点意外'],[22,'把明天要做的事列了一张清单']]
+};
+/* 状态显示开关（API 页）：只管聊天头部那一行；关掉后头部不显示作息状态，默认开 */
+const LIFE_KEY='life_on';
+const lifeOn=()=>st.get(LIFE_KEY,'1')=='1';
 
 const pad=n=>String(n).padStart(2,'0');
 const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
@@ -10085,11 +10089,11 @@ const routineOf=c=>{if(!RT[c.rt]){c.rt=RT_KEYS[hash(c.id)%RT_KEYS.length];try{sv
 const nowOf=(c,d)=>{const h=d.getHours();const r=RT[routineOf(c)];const s=r.find(x=>h>=x[0]&&h<x[1])||r[0];
  return {zh:s[2],en:s[3],sleep:!!s[4]}};
 /* 今天已经发生的事：固定挑两件，按时间排序，只列出已经到了的时间 */
-const todayEvents=(c,d)=>{const hs=hash(c.id+'|'+ymd(d));const i=hs%EVENTS.length;let j=(hs>>>8)%EVENTS.length;if(j===i)j=(i+1)%EVENTS.length;
- return [EVENTS[i],EVENTS[j]].sort((a,b)=>a[0]-b[0]).filter(e=>e[0]<=d.getHours()).map(e=>e[1])};
+const todayEvents=(c,d)=>{const r=routineOf(c),pool=EV[r]||[];if(pool.length<2)return[];const hs=hash(c.id+'|'+r+'|'+ymd(d));const i=hs%pool.length;let j=(hs>>>8)%pool.length;if(j===i)j=(i+1)%pool.length;
+ return [pool[i],pool[j]].sort((a,b)=>a[0]-b[0]).filter(e=>e[0]<=d.getHours()).map(e=>e[1])};
 
 /* 头部：角色此刻的状态（wtU 调用） */
-window.lifeHead=c=>{const d=new Date(),x=nowOf(c,d),t=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+window.lifeHead=c=>{if(!c||!c.ai||!lifeOn())return{a:'',b:''};const d=new Date(),x=nowOf(c,d),t=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
  return x.sleep?{a:'睡着了 ○',b:`Asleep · ${t}`}:{a:`${x.zh} ●`,b:`${x.en} · ${t}`}};
 window.lifeNow=nowOf;window.lifeEvents=todayEvents;
 
@@ -10100,6 +10104,12 @@ xzUse(b=>{const id=window.__chat;if(!id||!Array.isArray(b.messages))return;const
   (x.sleep?'你是被吵醒的，说话可以带点迷糊，不要长篇大论。':'')+
   `\n【今天已经发生的事】${ev.length?ev.join('；'):'今天还没有什么特别的事'}。这些是你真实的经历，可以在聊天中自然提起，但不要一次全部说完，也不要像念日程一样。`;
  const i=b.messages.findIndex(m=>m.role!='system');b.messages.splice(i<0?b.messages.length:i,0,{role:'system',content:txt});return true});
+
+/* API 页：状态显示开关 */
+const lifeRow=()=>`<div class='lab'>角色状态</div><div class='card'><div class='fd' style='min-height:64px'><label style='width:auto;flex:1'>显示角色状态<div class='bp-note'>在聊天头部名字下面显示角色此刻在做什么（睡着了 / 通勤路上…）。只影响显示，不影响角色回复。</div></label><span class='sw ${lifeOn()?'on':''}' data-life='1' role='switch' aria-label='显示角色状态'></span></div></div>`;
+if($('#api')&&!$('#api [data-life]'))$('#api').insertAdjacentHTML('beforeend',lifeRow());
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#api [data-life]');if(!t)return;e.stopPropagation();
+ st.set(LIFE_KEY,lifeOn()?'0':'1');t.classList.toggle('on',lifeOn());toast(lifeOn()?'已显示角色状态':'已隐藏角色状态')},true);
 })();
 </script>
 <style id="fix-css38">
@@ -10129,6 +10139,7 @@ xzUse(b=>{const id=window.__chat;if(!id||!Array.isArray(b.messages))return;const
 /* 气泡尾巴：和气泡同一种颜色（黑色气泡的尾巴不再是另一种灰） */
 .phone #wxc #wxms .mr .bb.msg-plain::after{background-color:inherit!important;background-image:none!important}
 /* 头部：名字下面显示角色此刻的状态（输入中 / 离线 / 在做什么） */
+.phone #wxc #lifeSub:empty{display:none!important}
 .phone #wxc #lifeSub{font-size:11.5px!important;line-height:14px!important;font-weight:600!important;color:var(--gr)!important;margin-top:3px!important;max-width:200px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:center!important;align-self:center!important;pointer-events:none!important}
 </style>
 <script type="text/xzw" id="fix-js38">
